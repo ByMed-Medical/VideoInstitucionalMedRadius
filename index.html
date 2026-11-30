@@ -49,6 +49,20 @@ window.onYouTubeIframeAPIReady = function() {
   loadConfiguration();
 };
 
+function disableCaptions() {
+  if (!player) return;
+
+  try {
+    const options = player.getOptions();
+
+    if (options && options.includes("captions")) {
+      player.setOption("captions", "track", {});
+    }
+  } catch (error) {
+    console.log("Não foi possível desativar as legendas:", error);
+  }
+}
+
 function applyVideo(videoId) {
   if (!videoId || videoId === "COLE_AQUI_O_ID_DO_VIDEO") {
     showStatus("Configuração pendente: informe o ID do vídeo em config.json.");
@@ -67,11 +81,24 @@ function applyVideo(videoId) {
     /*playerVars: {autoplay:1,controls:0,disablekb:1,fs:0,loop:1,playlist:videoId,playsinline:1,rel:0,modestbranding:1,iv_load_policy:3},*/
     playerVars: {autoplay: 1,controls: 0,disablekb: 1,fs: 0,loop: 1,playlist: videoId,playsinline: 1,rel: 0,modestbranding: 1,iv_load_policy: 3,cc_load_policy: 0},
     events: {
-      onReady: function(e) {
+      /*onReady: function(e) {
         e.target.mute();
         e.target.playVideo();
         hideStatus();
         audioButton.style.display = "block";
+      },*/
+      onReady: function(e) {
+        e.target.setVolume(100);
+        e.target.unMute();
+        e.target.playVideo();
+      
+        disableCaptions();
+      
+        hideStatus();
+        audioButton.style.display = "none";
+      },
+      onApiChange: function() {
+        disableCaptions();
       },
       onStateChange: function(e) {
         if (e.data === YT.PlayerState.ENDED) e.target.playVideo();
